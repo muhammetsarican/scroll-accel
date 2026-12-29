@@ -1,0 +1,44 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Linux, Windows]
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: scroll-accel version
+      description: Shown by `scroll-accel --version`
+      placeholder: 0.1.0
+  - type: input
+    id: details
+    attributes:
+      label: System details
+      description: Distribution, desktop, and Wayland or X11. Or your Windows version.
+      placeholder: EndeavourOS, KDE Plasma, Wayland
+    validations:
+      required: true
+  - type: input
+    id: mouse
+    attributes:
+      label: Mouse model
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Status and settings
+      description: |
+        Linux: `scroll-accel --status` and `cat /etc/scroll-accel.conf`.
+        Windows: `scroll-accel --status` and the file `%LOCALAPPDATA%\scroll-accel\scroll-accel.conf`.
+        Remove anything private first.
+      render: text

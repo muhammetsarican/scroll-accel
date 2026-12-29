@@ -1,0 +1,25 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag, both scripts and the changelog must have the same version
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          grep -qxF "VERSION=\"$version\"" scripts/scroll-accel-for-linux.sh
+          grep -qxF "\$Version  = '$version'" scripts/windows/scroll-accel.ps1
+          awk -v heading="## $version" '$0 == heading {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          grep -q . notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -j scroll-accel-windows.zip scripts/windows/scroll-accel.ps1 scripts/windows/ScrollAccel.cs LICENSE
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md \
+            scripts/scroll-accel-for-linux.sh scroll-accel-windows.zip

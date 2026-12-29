@@ -1,0 +1,37 @@
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the installer
+        run: |
+          bash -n scripts/scroll-accel-for-linux.sh
+          shellcheck -S warning scripts/scroll-accel-for-linux.sh
+      - name: Check the Python service inside it
+        run: |
+          sed -n "/<< 'PYTHON_CODE_END'/,/^PYTHON_CODE_END/p" scripts/scroll-accel-for-linux.sh | sed '1d;$d' > service.py
+          test -s service.py
+          python3 -m py_compile service.py
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the installer
+        run: |
+          $errors = $null
+          [Management.Automation.Language.Parser]::ParseFile("$PWD\scripts\windows\scroll-accel.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors) { $errors; exit 1 }
+      - name: Build the program with the compiler included in Windows
+        run: |
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /out:scroll-accel.exe scripts\windows\ScrollAccel.cs
+          exit $LASTEXITCODE
